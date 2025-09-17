@@ -4,15 +4,18 @@ import { UserDatabase } from "./database"
 
 export const authOptions: NextAuthOptions = {
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    }),
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET 
+      ? [GoogleProvider({
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        })]
+      : []
+    ),
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
-      // Store user in database when they sign in
-      if (account?.provider === 'google' && user.email) {
+      // Store user in database when they sign in (only if database is configured)
+      if (account?.provider === 'google' && user.email && process.env.DATABASE_URL) {
         try {
           await UserDatabase.upsertUser({
             google_id: user.id,

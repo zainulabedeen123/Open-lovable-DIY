@@ -8,8 +8,11 @@ export default withAuth(
   {
     callbacks: {
       authorized: ({ token, req }) => {
-        // For now, we'll allow access to all routes
-        // You can add specific route protection logic here later
+        // Allow access to admin routes only if authenticated
+        if (req.nextUrl.pathname.startsWith('/admin')) {
+          return !!token
+        }
+        // Allow access to all other routes
         return true
       },
     },
@@ -21,12 +24,13 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api/auth (authentication routes)
+     * - api (API routes - let them handle their own auth)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
+     * - robots.txt, sitemap.xml
      */
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|public).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|public|robots.txt|sitemap.xml).*)",
   ],
 }

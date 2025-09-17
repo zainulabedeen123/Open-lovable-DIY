@@ -1,9 +1,8 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": ".next",
   "framework": "nextjs",
   "functions": {
-    "app/api/*/route.ts": {
+    "app/api/**/route.{js,ts}": {
       "maxDuration": 300
     }
   },
@@ -26,13 +25,9 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    }
-  ],
   "env": {
     "NODE_ENV": "production"
-  }
+  },
+  "regions": ["iad1"],
+  "installCommand": "npm ci"
 }
